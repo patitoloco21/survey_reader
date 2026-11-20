@@ -1,0 +1,43 @@
+{
+  "name": "encuesta_satisfaccion_v1",
+  "reference": {
+    "unit": "pt", "width": 612.0, "height": 792.0, "origin": "top-left"
+  },
+  "questions": [
+    {"id": "P1", "page": 0,
+     "text": "Como calificarias la atencion que recibiste por parte de nuestro personal?",
+     "options": [
+       {"label": "Excelente",  "roi": [253.5, 219.5, 73.0, 21.0]},
+       {"label": "Regular",    "roi": [330.5, 219.5, 118.0, 21.0]},
+       {"label": "Deficiente", "roi": [452.5, 219.5, 86.0, 21.0]}]},
+    {"id": "P2", "page": 0,
+     "text": "El servicio cumplio con tus expectativas generales?",
+     "options": [
+       {"label": "Si", "roi": [293.5, 338.5, 98.0, 20.0]},
+       {"label": "No", "roi": [395.5, 338.5, 104.0, 20.0]}]},
+    {"id": "P3", "page": 0,
+     "text": "Que tan rapido fue el tiempo de respuesta a tu solicitud?",
+     "options": [
+       {"label": "Excelente",    "roi": [166.5, 456.5, 72.0, 21.0]},
+       {"label": "Regular",      "roi": [242.5, 456.5, 134.0, 21.0]},
+       {"label": "Deficiente",   "roi": [380.5, 456.5, 88.0, 21.0]},
+       {"label": "Insuficiente", "roi": [472.5, 456.5, 66.0, 21.0]}]},
+    {"id": "P4", "page": 0,
+     "text": "Recomendarias nuestros servicios a otras personas?",
+     "options": [
+       {"label": "Si", "roi": [124.5, 561.5, 114.0, 21.0]},
+       {"label": "No", "roi": [242.5, 561.5, 134.0, 21.0]}]},
+    {"id": "P5", "page": 0,
+     "text": "Las instalaciones o canales digitales te parecieron comodos y accesibles?",
+     "options": [
+       {"label": "Si", "roi": [124.5, 691.5, 114.0, 21.0]},
+       {"label": "No", "roi": [242.5, 691.5, 134.0, 21.0]}]},
+    {"id": "P6", "page": 1,
+     "text": "Como calificarias la relacion calidad-precio del servicio?",
+     "options": [
+       {"label": "Excelente",    "roi": [94.5, 186.5, 132.0, 34.0]},
+       {"label": "Regular",      "roi": [230.5, 186.5, 135.0, 34.0]},
+       {"label": "Deficiente",   "roi": [369.5, 186.5, 112.0, 34.0]},
+       {"label": "Insuficiente", "roi": [485.5, 186.5, 91.0, 34.0]}]}
+  ]
+}

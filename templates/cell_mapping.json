@@ -1,0 +1,17 @@
+{
+  "description": "Mapeo de cada pregunta a su celda destino en el Excel",
+  "sheet": "Hoja1",
+  "questions": {
+    "P1": "B5",
+    "P2": "B6",
+    "P3": "B7",
+    "P4": "B8",
+    "P5": "B9",
+    "P6": "B10"
+  },
+  "metadata": {
+    "filename": "A2",
+    "processed_at": "A3",
+    "status": "A4"
+  }
+}
