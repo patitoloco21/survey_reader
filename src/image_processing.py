@@ -1,4 +1,8 @@
-"""OpenCV: mascara de tinta azul, limpieza morfologica y metricas de ROI."""
+"""OpenCV: mascara de tinta azul, limpieza morfologica y metricas de ROI.
+
+Optimizado en memoria: evita copias int16 de imagen completa usando resta saturada
+nativa de OpenCV (cv2.subtract en uint8, matematicamente equivalente para umbrales > 0).
+"""
 from dataclasses import dataclass
 
 import cv2
@@ -15,30 +19,51 @@ def _odd(n: int) -> int:
     return n if n % 2 == 1 else n + 1
 
 
-def blue_mask(bgr: np.ndarray, scale: float = 1.0,
-              cfg: config.BlueConfig = config.BLUE) -> np.ndarray:
+def blue_mask(
+    bgr: np.ndarray,
+    scale: float = 1.0,
+    cfg: config.BlueConfig = config.BLUE,
+) -> np.ndarray:
     """Mascara binaria (0/255) con los pixeles de tinta azul."""
     hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
-    m_hsv = cv2.inRange(hsv, np.array(cfg.hsv_lower, np.uint8),
-                        np.array(cfg.hsv_upper, np.uint8))
+    m_hsv = cv2.inRange(
+        hsv,
+        np.array(cfg.hsv_lower, np.uint8),
+        np.array(cfg.hsv_upper, np.uint8),
+    )
 
-    b, g, r = cv2.split(bgr.astype(np.int16))
-    m_dom = ((b - r >= cfg.dark_delta_r) &
-             (b - g >= cfg.dark_delta_g) &
-             (b >= cfg.dark_min_blue)).astype(np.uint8) * 255
+    # Resta saturada uint8: equivalente a (b - r >= delta) cuando delta > 0, sin int16
+    b, g, r = cv2.split(bgr)
+    diff_br = cv2.subtract(b, r)
+    diff_bg = cv2.subtract(b, g)
+    m_dom = np.where(
+        (diff_br >= cfg.dark_delta_r)
+        & (diff_bg >= cfg.dark_delta_g)
+        & (b >= cfg.dark_min_blue),
+        255,
+        0,
+    ).astype(np.uint8)
+    del b, g, r, diff_br, diff_bg
 
     mask = cv2.bitwise_or(m_hsv, m_dom)
+    del m_hsv, m_dom
     mask[hsv[:, :, 1] < cfg.min_saturation] = 0
+    del hsv
     return clean_mask(mask, scale, cfg)
 
 
-def clean_mask(mask: np.ndarray, scale: float = 1.0,
-               cfg: config.BlueConfig = config.BLUE) -> np.ndarray:
+def clean_mask(
+    mask: np.ndarray,
+    scale: float = 1.0,
+    cfg: config.BlueConfig = config.BLUE,
+) -> np.ndarray:
     """Apertura (quita ruido) + cierre (une trazos) + filtro de blobs."""
     k_open = cv2.getStructuringElement(
-        cv2.MORPH_ELLIPSE, (_odd(cfg.open_kernel_pt * scale),) * 2)
+        cv2.MORPH_ELLIPSE, (_odd(cfg.open_kernel_pt * scale),) * 2
+    )
     k_close = cv2.getStructuringElement(
-        cv2.MORPH_ELLIPSE, (_odd(cfg.close_kernel_pt * scale),) * 2)
+        cv2.MORPH_ELLIPSE, (_odd(cfg.close_kernel_pt * scale),) * 2
+    )
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, k_open)
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, k_close)
 
@@ -54,12 +79,13 @@ def clean_mask(mask: np.ndarray, scale: float = 1.0,
 @dataclass
 class InkStats:
     """Evidencia de tinta dentro de una ROI."""
-    pixels: int          # pixeles azules
-    area: int            # pixeles de la ROI
-    ratio: float         # densidad = pixels / area
-    components: int      # trazos separados
-    largest: int         # area del trazo mayor
-    spread: float        # (bbox de la tinta) / (area de la ROI)
+
+    pixels: int  # pixeles azules
+    area: int  # pixeles de la ROI
+    ratio: float  # densidad = pixels / area
+    components: int  # trazos separados
+    largest: int  # area del trazo mayor
+    spread: float  # (bbox de la tinta) / (area de la ROI)
 
     @property
     def dominant(self) -> float:

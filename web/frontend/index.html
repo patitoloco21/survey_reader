@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Survey Reader · Captura automática</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>📄 Survey Reader</h1>
+    <nav>
+      <button data-view="templates" class="active">1. Plantillas</button>
+      <button data-view="process">2. Procesar PDF</button>
+      <button data-view="review">3. Revisar y exportar</button>
+    </nav>
+    <span id="info" class="muted"></span>
+  </header>
+
+  <main>
+    <!-- ============ PLANTILLAS ============ -->
+    <section id="view-templates" class="view active col-layout">
+      <div class="wizard-bar">
+        <div class="step" id="wz-1"><span>1</span> Sube tu Excel</div>
+        <div class="step" id="wz-2"><span>2</span> Sube cédula PDF</div>
+        <div class="step" id="wz-3"><span>3</span> Marca cada campo</div>
+        <div class="step" id="wz-4"><span>4</span> Prueba y guarda</div>
+        <div class="wizard-actions">
+          <button id="btn-test-tpl" class="primary" title="Lee la página de muestra con la configuración actual">▶ Probar con esta cédula</button>
+          <button id="btn-save-tpl" class="success">Guardar plantilla</button>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <aside class="panel">
+          <label>Plantilla
+            <select id="tpl-select"><option value="">— Nueva plantilla —</option></select>
+          </label>
+          <div class="row">
+            <input id="tpl-name" class="grow" placeholder="Nombre (ej. Bienestar Animal)" />
+            <button id="btn-del-tpl" class="danger" title="Eliminar plantilla">🗑</button>
+          </div>
+          <div id="tpl-errors" class="errors"></div>
+
+          <details id="excel-box" class="excel-box" open>
+            <summary>📊 1. Excel de captura</summary>
+            <label>Archivo Excel (.xlsx)
+              <input type="file" id="xl-file" accept=".xlsx,.xlsm" />
+            </label>
+            <div id="xl-config" class="hidden">
+              <p class="muted small" id="xl-name"></p>
+              <label>Hoja <select id="xl-sheet"></select></label>
+              <div class="row">
+                <label class="grow">Encabezados (fila) <input type="number" id="xl-header-row" min="1" /></label>
+                <label class="grow">Inicio captura (fila) <input type="number" id="xl-start-row" min="1" /></label>
+              </div>
+              <div class="row">
+                <button id="btn-open-xl" class="small-btn">Ver Excel</button>
+                <button id="btn-automap" class="small-btn">✨ Auto-mapear</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="excel-box" open>
+            <summary>📄 2. Cédula de muestra (PDF)</summary>
+            <input type="file" id="tpl-sample" accept="application/pdf" />
+          </details>
+
+          <!-- Checklist guiado desde el Excel -->
+          <div id="checklist-box" class="hidden">
+            <div class="row between section-head">
+              <h3>3. Columnas del Excel</h3>
+              <label class="inline small"><input type="checkbox" id="chk-only-pending" /> Solo pendientes</label>
+            </div>
+            <p class="help" id="chk-summary"></p>
+            <ul id="excel-checklist" class="checklist"></ul>
+          </div>
+
+          <div class="row between section-head">
+            <h3 id="fields-heading">Campos configurados</h3>
+            <button id="btn-add-field" class="small-btn">+ Campo libre</button>
+          </div>
+          <ul id="field-list" class="field-list"></ul>
+
+          <div id="field-editor" class="field-editor hidden">
+            <h3>Editar campo</h3>
+            <label>Nombre visible <input id="fe-label" /></label>
+            <label>Clave <input id="fe-key" /></label>
+            <label>Tipo
+              <select id="fe-type">
+                <option value="text">Texto manuscrito (IA / OCR)</option>
+                <option value="date">Fecha manuscrita (DD/MM/AAAA)</option>
+                <option value="row_choice">Pregunta con casillas (1 solo rectángulo · IA)</option>
+                <option value="choice_text">Texto manuscrito con lista de opciones</option>
+                <option value="constant">Valor fijo para todo el lote (sin dibujar)</option>
+                <option value="checkbox">Casilla única (sí/no · OMR local)</option>
+                <option value="mark_choice">Opción marcada (una cajita por opción · OMR)</option>
+              </select>
+            </label>
+            <label>Columna de Excel
+              <select id="fe-col-select" class="hidden"></select>
+              <input id="fe-col" placeholder="AE" maxlength="3" />
+            </label>
+            <label class="const-only">Valor fijo que se escribirá en todas las filas
+              <input id="fe-const" placeholder="Ej. Jornada de Bienestar Animal" />
+            </label>
+            <label class="non-const-only">Pista para la IA (opcional)
+              <input id="fe-hint" placeholder="Ej. Nombre completo de persona" />
+            </label>
+            <label class="opt-only">Opciones permitidas (una por línea)
+              <textarea id="fe-options" rows="4" placeholder="BUENO&#10;REGULAR&#10;MALO"></textarea>
+            </label>
+            <div class="mark-only">
+              <p class="help">Dibuja una casilla por opción con <b>+ Opción</b>.</p>
+              <button id="btn-add-mark">+ Opción</button>
+              <ul id="mark-list"></ul>
+            </div>
+            <label class="inline non-const-only"><input type="checkbox" id="fe-required" /> Obligatorio</label>
+            <div class="row editor-actions">
+              <button id="btn-redraw" class="primary">Dibujar / Redibujar zona</button>
+              <button id="btn-make-const" class="non-const-only" title="Usar siempre el mismo valor sin dibujar">📌 Valor fijo</button>
+              <button id="btn-del-field" class="danger">Quitar</button>
+            </div>
+          </div>
+        </aside>
+
+        <div class="canvas-wrap">
+          <div class="pager">
+            <div class="tabs">
+              <button id="tab-pdf" class="active">Cédula</button>
+              <button id="tab-xl">Excel</button>
+              <button id="tab-test">Resultado de prueba</button>
+            </div>
+            <span class="pdf-only"><button id="pg-prev">◀</button> <span id="pg-label">Sin muestra</span> <button id="pg-next">▶</button></span>
+            <span class="pdf-only muted small">Tip: arrastra un cuadro para moverlo o su esquina para ajustarlo.</span>
+          </div>
+
+          <div id="guide-banner" class="guide-banner hidden"></div>
+
+          <div id="stage" class="stage"><img id="stage-img" alt="" draggable="false" /></div>
+
+          <div id="xl-preview" class="xl-preview hidden">
+            <div class="row">
+              <span class="muted">Clic en una fila para marcarla como:</span>
+              <label class="inline"><input type="radio" name="xl-pick" value="header" checked /> Encabezados</label>
+              <label class="inline"><input type="radio" name="xl-pick" value="start" /> Inicio de captura</label>
+            </div>
+            <div class="grid-wrap"><table id="xl-grid" class="grid"></table></div>
+            <p class="muted small" id="xl-empty">Sube un Excel en el panel izquierdo para ver cómo está mapeado.</p>
+          </div>
+
+          <div id="test-preview" class="xl-preview hidden">
+            <div id="test-body">
+              <p class="muted">Pulsa <b>▶ Probar con esta cédula</b> arriba para comprobar lo que se lee antes de procesar un lote.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROCESAR ============ -->
+    <section id="view-process" class="view">
+      <div class="panel wide">
+        <h2>Procesar lote de cédulas</h2>
+        <label>Plantilla <select id="proc-tpl"></select></label>
+        <label>PDF escaneado (1 página = 1 cédula)
+          <input type="file" id="proc-file" accept="application/pdf" />
+        </label>
+        <label id="proc-row-wrap" class="hidden">Empezar a capturar en la fila del Excel
+          <input type="number" id="proc-start-row" min="1" />
+          <small id="proc-row-hint" class="muted"></small>
+        </label>
+        <button id="btn-process" class="primary">Procesar</button>
+        <div id="proc-status"></div>
+        <h3>Lotes recientes</h3>
+        <table class="table" id="batch-table">
+          <thead><tr><th>Fecha</th><th>PDF</th><th>Plantilla</th><th>Estado</th><th>Páginas</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ REVISIÓN ============ -->
+    <section id="view-review" class="view">
+      <div class="panel wide">
+        <div class="row between">
+          <h2 id="review-title">Selecciona un lote en “Procesar PDF”</h2>
+          <div class="row">
+            <label class="inline"><input type="checkbox" id="only-review" /> Solo pendientes de revisión</label>
+            <a id="btn-xlsx" class="btn success hidden">Exportar Excel</a>
+            <a id="btn-csv" class="btn hidden">CSV</a>
+          </div>
+        </div>
+        <div id="review-body"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,4 +1,33 @@
+# Dependencias base conservadas
 PyMuPDF>=1.23.0
 opencv-python>=4.8.0
 numpy>=1.24.0
 openpyxl>=3.1.0
+
+# Motor OCR local ligero (modelos PaddleOCR PP-OCRv5 Latin sobre ONNX Runtime CPU)
+# Nota: instalar rapidocr con --no-deps tras instalar estas dependencias si ya existe opencv-python
+# para evitar que opencv-python-headless sobrescriba las funciones GUI de calibrate_rois.py.
+onnxruntime>=1.17.0
+rapidocr>=3.0.0
+pyclipper>=1.2.0
+Shapely>=2.0.0
+PyYAML>=6.0
+omegaconf>=2.3.0
+tqdm>=4.65.0
+requests>=2.31.0
+colorlog>=6.7.0
+six>=1.16.0
+
+# Interfaz de revision humana (visor PDF Tkinter) e instrumentacion
+Pillow>=10.0.0
+psutil>=5.9.0
+
+# Pruebas automatizadas
+pytest>=8.0.0
+
+# Web (web/)
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+httpx>=0.27
+pydantic-settings>=2.2

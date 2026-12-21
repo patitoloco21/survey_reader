@@ -1,0 +1,470 @@
+{
+  "id": "bienestar_animal",
+  "name": "Jornada de Bienestar Animal",
+  "verified": false,
+  "excel_headers_verified": true,
+  "rois_verified": false,
+  "verification_notes": [
+    "Encabezados de columnas A-AN verificados contra ejemplo_de_excel/1. Captura Muestra respaldo.xlsx (hoja 'Captura Jornada', encabezados filas 1-3, primera fila de datos 4).",
+    "Inconsistencia detectada en el Excel de ejemplo: celda J2 contiene 'BUENO' en lugar de '1.- ¿Cómo califica el trato recibido por la persona que lo atendió?' (si aparece correcto en 'Valores Permitidos'!I2).",
+    "Valores reales confirmados en AG-AN: numero entero 1 para categoria marcada (vacio si no aplica).",
+    "PENDIENTE BLOQUEANTE PARA CAPTURA REAL: falta PDF escaneado real / plantilla en blanco de la cedula fisica de Jornada de Bienestar Animal para calibrar las ROIs (omr_options[*].roi y ocr_roi). No se inventaron coordenadas."
+  ],
+  "excel": {
+    "sheet_name": "Captura Jornada",
+    "header_row": 2,
+    "header_rows": [1, 2, 3],
+    "start_row": 4,
+    "expected_headers": {
+      "A": "Folio",
+      "B": "Tipo de Jornada",
+      "C": "Dependencia organizadora",
+      "D": "Lugar",
+      "E": "Fecha",
+      "F": "Edad",
+      "G": "Servicio Recibido",
+      "H": "Sexo",
+      "I": "Dependencia responsable del servicio",
+      "K": "El servicio recibido atendio sus necesidades",
+      "L": "En caso de ser negativo especifique",
+      "M": "Recibio informacion oportuna",
+      "N": "Considera que el servicio recibido fue de",
+      "O": "Material y el equipo utilizado fue suficiente",
+      "P": "Cuanto tiempo tardo en ser atendido",
+      "Q": "Le pidieron algo a cambio",
+      "R": "Que le pidieron a cambio",
+      "S": "Quien se lo pidio",
+      "T": "Economico",
+      "U": "Tiempo",
+      "V": "Educativo y Creativo",
+      "W": "Ninguno",
+      "X": "difusion sobre la jornada",
+      "Y": "horario de atencion",
+      "Z": "portaba gafete",
+      "AA": "senaleticas",
+      "AB": "infografias folletos y volantes",
+      "AC": "corresponden a los difundidos",
+      "AD": "Comentarios y sugerencias",
+      "AE": "Nombre del Contralor Ciudadano",
+      "AF": "Capturo",
+      "AG": "Todo bien",
+      "AH": "Orientacion",
+      "AI": "Sugerencia",
+      "AJ": "Queja",
+      "AK": "Equipo y material",
+      "AL": "Felicitacion",
+      "AM": "Infraestructura",
+      "AN": "Personal"
+    },
+    "min_header_match_ratio": 0.75
+  },
+  "template": {
+    "reference": {
+      "unit": "pt",
+      "width": 612.0,
+      "height": 792.0,
+      "origin": "top-left"
+    },
+    "pages_per_cedula": 1
+  },
+  "constants": {
+    "B": "Jornada de Bienestar Animal",
+    "C": "SEMA"
+  },
+  "folio": {
+    "column": "A",
+    "policy": "por_archivo",
+    "zero_pad": 2,
+    "as_integer": true,
+    "start_number": 1,
+    "enabled": true
+  },
+  "column_af": {
+    "column": "AF",
+    "mode": "manual",
+    "default_value": ""
+  },
+  "comment_classification": {
+    "enabled": true,
+    "comment_column": "AD",
+    "require_classification_when_comment_present": true,
+    "mark_value": 1,
+    "categories": {
+      "AG": "Todo bien",
+      "AH": "Orientación",
+      "AI": "Sugerencia",
+      "AJ": "Queja",
+      "AK": "Equipo y material",
+      "AL": "Felicitación",
+      "AM": "Infraestructura",
+      "AN": "Personal"
+    }
+  },
+  "fields": [
+    {
+      "id": "folio",
+      "column": "A",
+      "label": "Folio",
+      "type": "auto_folio",
+      "required": true
+    },
+    {
+      "id": "tipo_jornada",
+      "column": "B",
+      "label": "Tipo de jornada",
+      "type": "constant",
+      "constant_value": "Jornada de Bienestar Animal",
+      "required": true
+    },
+    {
+      "id": "dependencia_organizadora",
+      "column": "C",
+      "label": "Dependencia organizadora",
+      "type": "constant",
+      "constant_value": "SEMA",
+      "required": true
+    },
+    {
+      "id": "lugar",
+      "column": "D",
+      "label": "Lugar",
+      "type": "ocr",
+      "ocr_roi": null,
+      "ocr_hint": "text",
+      "required": true
+    },
+    {
+      "id": "fecha",
+      "column": "E",
+      "label": "Fecha",
+      "type": "ocr",
+      "ocr_roi": null,
+      "ocr_hint": "date",
+      "required": true
+    },
+    {
+      "id": "edad",
+      "column": "F",
+      "label": "Edad",
+      "type": "ocr",
+      "ocr_roi": null,
+      "ocr_hint": "integer",
+      "required": true,
+      "validation": {"min_int": 1, "max_int": 120}
+    },
+    {
+      "id": "servicio_recibido",
+      "column": "G",
+      "label": "Servicio recibido",
+      "type": "ocr",
+      "ocr_roi": null,
+      "ocr_hint": "text",
+      "required": true
+    },
+    {
+      "id": "sexo",
+      "column": "H",
+      "label": "Sexo",
+      "type": "omr",
+      "omr_mode": "single",
+      "required": true,
+      "allowed_values": ["Hombre", "Mujer"],
+      "omr_options": [
+        {"label": "Hombre", "roi": null},
+        {"label": "Mujer", "roi": null}
+      ]
+    },
+    {
+      "id": "dependencia_responsable",
+      "column": "I",
+      "label": "Dependencia responsable",
+      "type": "ocr",
+      "ocr_roi": null,
+      "ocr_hint": "text",
+      "required": true
+    },
+    {
+      "id": "calificacion_trato",
+      "column": "J",
+      "label": "Calificación del trato",
+      "type": "omr",
+      "omr_mode": "single",
+      "required": true,
+      "allowed_values": ["BUENO", "REGULAR", "MALO"],
+      "omr_options": [
+        {"label": "BUENO", "roi": null},
+        {"label": "REGULAR", "roi": null},
+        {"label": "MALO", "roi": null}
+      ]
+    },
+    {
+      "id": "atendio_necesidades",
+      "column": "K",
+      "label": "¿Atendió sus necesidades?",
+      "type": "omr",
+      "omr_mode": "single",
+      "required": true,
+      "allowed_values": ["SÍ", "NO"],
+      "omr_options": [
+        {"label": "SÍ", "roi": null},
+        {"label": "NO", "roi": null}
+      ]
+    },
+    {
+      "id": "motivo_negativa",
+      "column": "L",
+      "label": "Motivo de respuesta negativa",
+      "type": "ocr",
+      "ocr_roi": null,
+      "ocr_hint": "text",
+      "required": false,
+      "default_when_skipped": "N/A",
+      "conditional_on": {"field_id": "atendio_necesidades", "values": ["NO"]}
+    },
+    {
+      "id": "informacion_oportuna",
+      "column": "M",
+      "label": "¿Recibió información oportuna?",
+      "type": "omr",
+      "omr_mode": "single",
+      "required": true,
+      "allowed_values": ["SÍ", "NO"],
+      "omr_options": [
+        {"label": "SÍ", "roi": null},
+        {"label": "NO", "roi": null}
+      ]
+    },
+    {
+      "id": "calidad_servicio",
+      "column": "N",
+      "label": "Calidad del servicio",
+      "type": "omr",
+      "omr_mode": "single",
+      "required": true,
+      "allowed_values": ["CALIDAD", "MALA CALIDAD"],
+      "omr_options": [
+        {"label": "CALIDAD", "roi": null},
+        {"label": "MALA CALIDAD", "roi": null}
+      ]
+    },
+    {
+      "id": "material_equipo_suficiente",
+      "column": "O",
+      "label": "¿Material y equipo suficiente?",
+      "type": "omr",
+      "omr_mode": "single",
+      "required": true,
+      "allowed_values": ["SÍ", "NO"],
+      "omr_options": [
+        {"label": "SÍ", "roi": null},
+        {"label": "NO", "roi": null}
+      ]
+    },
+    {
+      "id": "tiempo_atencion",
+      "column": "P",
+      "label": "Tiempo de atención",
+      "type": "omr",
+      "omr_mode": "single",
+      "required": true,
+      "allowed_values": ["-15 min.", "de 15 a 30 min.", "+ 45 min."],
+      "omr_options": [
+        {"label": "-15 min.", "roi": null},
+        {"label": "de 15 a 30 min.", "roi": null},
+        {"label": "+ 45 min.", "roi": null}
+      ]
+    },
+    {
+      "id": "pidieron_algo_cambio",
+      "column": "Q",
+      "label": "¿Le pidieron algo a cambio?",
+      "type": "omr",
+      "omr_mode": "single",
+      "required": true,
+      "allowed_values": ["SÍ", "NO"],
+      "omr_options": [
+        {"label": "SÍ", "roi": null},
+        {"label": "NO", "roi": null}
+      ]
+    },
+    {
+      "id": "que_le_pidieron",
+      "column": "R",
+      "label": "¿Qué le pidieron?",
+      "type": "ocr",
+      "ocr_roi": null,
+      "ocr_hint": "text",
+      "required": false,
+      "default_when_skipped": "N/A",
+      "conditional_on": {"field_id": "pidieron_algo_cambio", "values": ["SÍ"]}
+    },
+    {
+      "id": "quien_se_lo_pidio",
+      "column": "S",
+      "label": "¿Quién se lo pidió?",
+      "type": "ocr",
+      "ocr_roi": null,
+      "ocr_hint": "text",
+      "required": false,
+      "default_when_skipped": "N/A",
+      "conditional_on": {"field_id": "pidieron_algo_cambio", "values": ["SÍ"]}
+    },
+    {
+      "id": "beneficio_economico",
+      "column": "T",
+      "label": "Beneficio económico",
+      "type": "omr",
+      "omr_mode": "checkbox",
+      "checkbox_true_value": "SÍ",
+      "checkbox_false_value": "NO",
+      "required": true,
+      "allowed_values": ["SÍ", "NO"],
+      "omr_options": [{"label": "SÍ", "roi": null}]
+    },
+    {
+      "id": "beneficio_tiempo",
+      "column": "U",
+      "label": "Beneficio de tiempo",
+      "type": "omr",
+      "omr_mode": "checkbox",
+      "checkbox_true_value": "SÍ",
+      "checkbox_false_value": "NO",
+      "required": true,
+      "allowed_values": ["SÍ", "NO"],
+      "omr_options": [{"label": "SÍ", "roi": null}]
+    },
+    {
+      "id": "beneficio_educativo_creativo",
+      "column": "V",
+      "label": "Beneficio educativo y creativo",
+      "type": "omr",
+      "omr_mode": "checkbox",
+      "checkbox_true_value": "SÍ",
+      "checkbox_false_value": "NO",
+      "required": true,
+      "allowed_values": ["SÍ", "NO"],
+      "omr_options": [{"label": "SÍ", "roi": null}]
+    },
+    {
+      "id": "beneficio_ninguno",
+      "column": "W",
+      "label": "Ningún beneficio",
+      "type": "omr",
+      "omr_mode": "checkbox",
+      "checkbox_true_value": "SÍ",
+      "checkbox_false_value": "NO",
+      "required": true,
+      "allowed_values": ["SÍ", "NO"],
+      "omr_options": [{"label": "SÍ", "roi": null}]
+    },
+    {
+      "id": "calidad_difusion",
+      "column": "X",
+      "label": "Calidad de la difusión",
+      "type": "omr",
+      "omr_mode": "single",
+      "required": true,
+      "allowed_values": ["SUFICIENTE", "REGULAR", "INSUFICIENTE"],
+      "omr_options": [
+        {"label": "SUFICIENTE", "roi": null},
+        {"label": "REGULAR", "roi": null},
+        {"label": "INSUFICIENTE", "roi": null}
+      ]
+    },
+    {
+      "id": "horario_adecuado",
+      "column": "Y",
+      "label": "Horario adecuado",
+      "type": "omr",
+      "omr_mode": "single",
+      "required": true,
+      "allowed_values": ["SÍ", "NO"],
+      "omr_options": [
+        {"label": "SÍ", "roi": null},
+        {"label": "NO", "roi": null}
+      ]
+    },
+    {
+      "id": "personal_gafete",
+      "column": "Z",
+      "label": "Personal portaba gafete",
+      "type": "omr",
+      "omr_mode": "single",
+      "required": true,
+      "allowed_values": ["SÍ", "NO", "N/A"],
+      "omr_options": [
+        {"label": "SÍ", "roi": null},
+        {"label": "NO", "roi": null},
+        {"label": "N/A", "roi": null}
+      ]
+    },
+    {
+      "id": "modulo_senaleticas",
+      "column": "AA",
+      "label": "Módulo contaba con señaléticas",
+      "type": "omr",
+      "omr_mode": "single",
+      "required": true,
+      "allowed_values": ["SÍ", "NO", "N/A"],
+      "omr_options": [
+        {"label": "SÍ", "roi": null},
+        {"label": "NO", "roi": null},
+        {"label": "N/A", "roi": null}
+      ]
+    },
+    {
+      "id": "modulo_infografias",
+      "column": "AB",
+      "label": "Módulo contaba con infografías, folletos y volantes",
+      "type": "omr",
+      "omr_mode": "single",
+      "required": true,
+      "allowed_values": ["SÍ", "NO", "N/A"],
+      "omr_options": [
+        {"label": "SÍ", "roi": null},
+        {"label": "NO", "roi": null},
+        {"label": "N/A", "roi": null}
+      ]
+    },
+    {
+      "id": "servicios_difundidos",
+      "column": "AC",
+      "label": "Servicios corresponden a los difundidos",
+      "type": "omr",
+      "omr_mode": "single",
+      "required": true,
+      "allowed_values": ["SÍ", "NO", "N/A"],
+      "omr_options": [
+        {"label": "SÍ", "roi": null},
+        {"label": "NO", "roi": null},
+        {"label": "N/A", "roi": null}
+      ]
+    },
+    {
+      "id": "comentarios_sugerencias",
+      "column": "AD",
+      "label": "Comentarios y sugerencias",
+      "type": "ocr",
+      "ocr_roi": null,
+      "ocr_hint": "comment",
+      "required": false,
+      "default_when_skipped": ""
+    },
+    {
+      "id": "nombre_contralor",
+      "column": "AE",
+      "label": "Nombre del contralor ciudadano",
+      "type": "ocr",
+      "ocr_roi": null,
+      "ocr_hint": "name",
+      "required": true
+    },
+    {
+      "id": "persona_captura",
+      "column": "AF",
+      "label": "Persona que realizó la captura",
+      "type": "configurable",
+      "required": false
+    }
+  ]
+}

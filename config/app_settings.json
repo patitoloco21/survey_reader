@@ -1,0 +1,25 @@
+{
+  "scans_dir": "ESCANEADOS",
+  "db_path": "data/survey_reader.db",
+  "backups_dir": "backups",
+  "models_dir": "models",
+  "omr_dpi": 180,
+  "ocr_dpi": 250,
+  "viewer_dpi": 180,
+  "ocr_engine": "rapidocr",
+  "ocr_lang": "latin",
+  "max_threads": 2,
+  "duplicate_policy": "warn",
+  "column_af_mode": "manual",
+  "column_af_value": "",
+  "allow_unverified_capture": false,
+  "gc_interval_pages": 5,
+  "viewer_cache_pages": 2,
+  "thresholds": {
+    "omr_min_confidence": 0.45,
+    "ocr_min_confidence": 0.7,
+    "ocr_illegible_confidence": 0.35,
+    "ocr_empty_ink_ratio": 0.0012,
+    "ocr_min_ink_ratio": 0.0025
+  }
+}
